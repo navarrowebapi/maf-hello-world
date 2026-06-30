@@ -29,7 +29,8 @@ MODEL = os.environ.get("OPENROUTER_MODEL", "openai/gpt-4o-mini")
 
 # OpenRouter exposes an OpenAI-compatible REST API.
 # model_info is required when using a custom base_url so that AutoGen knows
-# the capabilities of the model.
+# the capabilities of the model. The values below match openai/gpt-4o-mini;
+# adjust them if you set OPENROUTER_MODEL to a different model.
 model_client = OpenAIChatCompletionClient(
     model=MODEL,
     api_key=OPENROUTER_API_KEY,
