@@ -1,10 +1,10 @@
 # maf-hello-world
 
-A Hello World project using the **Microsoft Agent Framework** (MAF / [AutoGen](https://github.com/microsoft/autogen)) in Python, with **[OpenRouter](https://openrouter.ai)** as the LLM client.
+A Hello World project using the **Microsoft Agent Framework** (MAF / [agent-framework](https://github.com/microsoft/agent-framework)) in Python, with **[OpenRouter](https://openrouter.ai)** as the LLM client.
 
-## What is MAF / AutoGen?
+## What is MAF?
 
-AutoGen is Microsoft's open-source framework for building multi-agent AI applications. Agents can converse with each other and with humans, and can leverage any OpenAI-compatible LLM backend — including OpenRouter, which gives you access to dozens of models (GPT-4o, Claude, Mistral, Llama, etc.) through a single API key.
+Microsoft Agent Framework (MAF) is Microsoft's open-source framework for building AI agents and multi-agent applications with a unified provider model. In this project, we use an OpenAI-compatible MAF provider pointed at OpenRouter to access many models through one API key.
 
 ## Requirements
 
@@ -39,19 +39,25 @@ python hello_world.py
 You should see output similar to:
 
 ```
-User (to MAF_Assistant):
+User:
 
 Hello! Please introduce yourself.
 
---------------------------------------------------------------------------------
-MAF_Assistant (to User):
+Assistant:
 
-Hello, World! I'm MAF_Assistant, an AI built with Microsoft's AutoGen framework —
-an open-source toolkit that makes it easy to create collaborative multi-agent AI
-applications powered by large language models.
+Hello, World! I'm MAF_Assistant, an AI built with Microsoft's Agent Framework,
+an open-source toolkit for creating robust AI agent applications.
 
---------------------------------------------------------------------------------
 ```
+
+## Implementation note
+
+The sample in [hello_world.py](hello_world.py) uses current MAF public imports:
+
+- `from agent_framework import Agent`
+- `from agent_framework.openai import OpenAIChatClient`
+
+No `autogen_agentchat` import is required.
 
 ## Configuration
 

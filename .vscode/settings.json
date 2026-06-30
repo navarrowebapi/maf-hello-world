@@ -1,0 +1,6 @@
+{
+    "python.defaultInterpreterPath": "/workspaces/maf-hello-world/.venv/bin/python",
+    "chat.tools.terminal.autoApprove": {
+        "/workspaces/maf-hello-world/.venv/bin/python": true
+    }
+}

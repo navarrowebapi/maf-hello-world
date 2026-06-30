@@ -1,5 +1,5 @@
-"""Hello World example using the Microsoft Agent Framework (AutoGen / MAF)
-with OpenRouter as the LLM backend.
+"""Hello World example using Microsoft Agent Framework (MAF)
+directly with OpenRouter as the LLM backend.
 
 Usage:
     1. Copy .env.example to .env and set OPENROUTER_API_KEY.
@@ -10,10 +10,8 @@ Usage:
 import asyncio
 import os
 
-from autogen_agentchat.agents import AssistantAgent
-from autogen_agentchat.ui import Console
-from autogen_core.models import ModelInfo
-from autogen_ext.models.openai import OpenAIChatCompletionClient
+from agent_framework import Agent
+from agent_framework.openai import OpenAIChatClient
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -27,39 +25,49 @@ if not OPENROUTER_API_KEY:
 
 MODEL = os.environ.get("OPENROUTER_MODEL", "openai/gpt-4o-mini")
 
-# OpenRouter exposes an OpenAI-compatible REST API.
-# model_info is required when using a custom base_url so that AutoGen knows
-# the capabilities of the model. The values below match openai/gpt-4o-mini;
-# adjust them if you set OPENROUTER_MODEL to a different model.
-model_client = OpenAIChatCompletionClient(
-    model=MODEL,
-    api_key=OPENROUTER_API_KEY,
-    base_url="https://openrouter.ai/api/v1",
-    model_info=ModelInfo(
-        vision=False,
-        function_calling=True,
-        json_output=True,
-        family="unknown",
-        structured_output=True,
-    ),
+SYSTEM_MESSAGE = (
+    "You are a helpful assistant built with the Microsoft Agent Framework (MAF). "
+    "Greet the user with a friendly 'Hello, World!' and give a one-sentence description "
+    "of what MAF is."
 )
 
-assistant = AssistantAgent(
-    name="MAF_Assistant",
-    model_client=model_client,
-    system_message=(
-        "You are a helpful assistant built with the Microsoft Agent Framework (MAF / AutoGen). "
-        "Greet the user with a friendly 'Hello, World!' and give a one-sentence description "
-        "of what AutoGen is."
-    ),
-)
+
+def create_client() -> OpenAIChatClient:
+    """Create an OpenAI-compatible chat client pointing to OpenRouter."""
+    return OpenAIChatClient(
+        model=MODEL,
+        api_key=OPENROUTER_API_KEY,
+        base_url="https://openrouter.ai/api/v1",
+    )
+
+
+def create_agent(client: OpenAIChatClient) -> Agent:
+    """Build an Agent instance using the current MAF API."""
+    return Agent(
+        name="MAF_Assistant",
+        client=client,
+        instructions=SYSTEM_MESSAGE,
+    )
+
+
+def extract_text(response: object) -> str:
+    """Extract readable text from common MAF response object shapes."""
+    for attr in ("content", "text", "message", "output"):
+        value = getattr(response, attr, None)
+        if isinstance(value, str) and value.strip():
+            return value
+    return str(response)
 
 
 async def main() -> None:
-    await Console(
-        assistant.run_stream(task="Hello! Please introduce yourself.")
-    )
-    await model_client.close()
+    client = create_client()
+    assistant = create_agent(client)
+    task = "Olá, o que você pode fazer?"
+    response = await assistant.run(task)
+    print("User:")
+    print(task)
+    print("\nAssistant:")
+    print(extract_text(response))
 
 
 if __name__ == "__main__":
